@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <cstdlib>
 #include <stdexcept>
+#include <algorithm>
+#include <limits>
 
 static const char *VERSION = "1.0.0";
 
@@ -15,6 +17,7 @@ uint64_t parse_size(const std::string &value) {
     if (value.empty()) {
         throw std::invalid_argument("empty size");
     }
+
     char suffix = value.back();
     uint64_t factor = 1;
     std::string digits = value;
@@ -30,8 +33,29 @@ uint64_t parse_size(const std::string &value) {
             throw std::invalid_argument("invalid size suffix");
         }
     }
-    uint64_t value_num = std::stoull(digits);
-    return value_num * factor;
+
+    if (digits.empty() || digits.find_first_not_of("0123456789") != std::string::npos) {
+        throw std::invalid_argument("invalid size value");
+    }
+
+    size_t pos = 0;
+    uint64_t value_num = 0;
+    try {
+        value_num = std::stoull(digits, &pos);
+    } catch (...) {
+        throw std::out_of_range("size out of range");
+    }
+    if (pos != digits.size()) {
+        throw std::invalid_argument("invalid size value");
+    }
+    if (factor != 0 && value_num > std::numeric_limits<uint64_t>::max() / factor) {
+        throw std::out_of_range("size overflow");
+    }
+    uint64_t result = value_num * factor;
+    if (result == 0) {
+        throw std::invalid_argument("size must be greater than zero");
+    }
+    return result;
 }
 
 void print_usage(const char *prog) {
