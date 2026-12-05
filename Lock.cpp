@@ -5,6 +5,8 @@
 #include <filesystem>
 #include <cctype>
 #include <cstdint>
+#include <charconv>
+#include <limits>
 
 static const char *VERSION = "1.0.0";
 
@@ -71,7 +73,22 @@ int main(int argc, char **argv) {
             out_path = argv[++i];
         } else if (a == "-m") {
             if (i + 1 >= argc) { std::cerr << "Error: -m requires a value\n"; return 2; }
-            try { block_kb = static_cast<size_t>(std::stoul(argv[++i])); } catch (...) { std::cerr << "Error: invalid -m value\n"; return 2; }
+            const std::string value = argv[++i];
+            if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos) {
+                std::cerr << "Error: invalid -m value\n";
+                return 2;
+            }
+            unsigned long parsed = 0;
+            auto result = std::from_chars(value.data(), value.data() + value.size(), parsed);
+            if (result.ec != std::errc() || result.ptr != value.data() + value.size() || parsed == 0) {
+                std::cerr << "Error: invalid -m value\n";
+                return 2;
+            }
+            if (parsed > std::numeric_limits<size_t>::max() / 1024ull) {
+                std::cerr << "Error: -m value is too large\n";
+                return 2;
+            }
+            block_kb = static_cast<size_t>(parsed);
         } else if (a == "-h") {
             print_usage(argv[0]);
             return 0;
