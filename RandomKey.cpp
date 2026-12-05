@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <stdexcept>
-#include <algorithm>
+#include <algorithm> // std::min
 #include <limits>
 
 static const char *VERSION = "1.0.0";
