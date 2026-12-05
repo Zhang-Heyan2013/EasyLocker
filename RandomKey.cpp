@@ -218,32 +218,36 @@ int main(int argc, char **argv) {
 		const size_t BUF_SIZE = 64u * 1024u; // 64 KiB buffer
 		std::vector<uint8_t> buf(BUF_SIZE);
 
-		uint64_t remaining = size;
-		while (remaining > 0) {
-			size_t to_write = static_cast<size_t>(std::min<uint64_t>(BUF_SIZE, remaining));
-			fill_random_bytes(buf.data(), to_write);
+uint64_t remaining = size;
+int last_percent = -1;
+while (remaining > 0) {
+size_t to_write = static_cast<size_t>(std::min<uint64_t>(BUF_SIZE, remaining));
+fill_random_bytes(buf.data(), to_write);
 
-			ofs.write(reinterpret_cast<const char *>(buf.data()), to_write);
-			if (!ofs) {
-				std::cerr << "Error: write failed\n";
-				return 4;
-			}
-			remaining -= to_write;
-			if (show_progress) {
-				double done = static_cast<double>(size - remaining);
-				double percent = (size > 0) ? (done * 100.0 / size) : 100.0;
-				std::cout << "\rProgress: " << static_cast<int>(percent) << "%" << std::flush;
-			}
-		}
-		ofs.close();
+ofs.write(reinterpret_cast<const char *>(buf.data()), to_write);
+if (!ofs) {
+std::cerr << "Error: write failed\n";
+return 4;
+}
+remaining -= to_write;
+if (show_progress) {
+int percent = static_cast<int>((static_cast<double>(size - remaining) * 100.0) / size);
+if (percent != last_percent) {
+std::cout << "\rProgress: " << percent << "%" << std::flush;
+last_percent = percent;
+}
+}
+}
+ofs.close();
 if (!ofs) {
 std::cerr << "Error: failed to close output file\n";
 return 4;
 }
-		if (show_progress) {
-			std::cout << "\r";
-		}
-		std::cout << "Wrote " << size << " bytes to " << out_path << "\n";
+if (show_progress) {
+std::cout << "\rProgress: 100%" << std::flush;
+}
+std::cout << "\n";
+std::cout << "Wrote " << size << " bytes to " << out_path << "\n";
 	} catch (const std::exception &e) {
 		std::cerr << "Exception: " << e.what() << "\n";
 		return 5;

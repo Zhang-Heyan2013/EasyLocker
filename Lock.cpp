@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <charconv>
 #include <limits>
+#include <iomanip>
 
 static const char *VERSION = "1.0.0";
 
@@ -188,7 +189,7 @@ int main(int argc, char **argv) {
             if (!outf) { std::cerr << "Error: write failed\n"; return 5; }
             if (show_progress) {
                 processed += static_cast<uint64_t>(got);
-                std::cout << "\rProcessed " << processed << " bytes" << std::flush;
+                std::cout << "\rProcessed " << std::setw(12) << processed << " bytes" << std::flush;
             }
         }
 
