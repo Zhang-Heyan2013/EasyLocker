@@ -9,7 +9,7 @@
 #include <limits>
 #include <iomanip>
 
-static const char *VERSION = "1.0.0";
+static const char *VERSION = "1.0.1";
 
 bool hex_to_bytes(const std::string &hex, std::vector<uint8_t> &out) {
     if ((hex.size() & 1) != 0) return false;

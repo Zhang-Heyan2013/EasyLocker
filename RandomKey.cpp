@@ -11,7 +11,7 @@
 #include <algorithm> // std::min
 #include <limits>
 
-static const char *VERSION = "1.0.0";
+static const char *VERSION = "1.0.1";
 
 uint64_t parse_size(const std::string &value) {
     if (value.empty()) {
