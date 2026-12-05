@@ -54,7 +54,7 @@ g++ -std=c++17 Lock.cpp -O2 -o lock
 ./lock -x a1b2c3d4 -i secret.dat -o out.dat # 使用 hex 字符串作为 key
 ```
 
-注意：后续版本可能会对参数做调整，README 保持通用说明，具体版本差异请以 `update.md` 中对应版本章节为准。
+注意：后续版本可能会对参数做调整，README 保持通用说明，具体版本差异请以 `updatelog.md` 中对应版本章节为准。
 # RandomKey
 
 生成指定字节数的随机二进制文件。
