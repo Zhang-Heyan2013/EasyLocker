@@ -12,7 +12,8 @@ function Assert($condition, $message) {
 }
 
 function Run-Tool($exe, $arguments) {
-    & $exe @arguments 2>&1 | Out-String | Write-Output
+    $output = & $exe @arguments 2>&1 | Out-String
+    if ($output) { Write-Output $output }
     return $LASTEXITCODE
 }
 
