@@ -70,7 +70,7 @@ g++ -std=c++17 RandomKey.cpp -O2 -o randomkey
 Windows + MinGW/MSYS2 同样适用：
 
 ```powershell
-g++ -std=c++17 RandomKey.cpp -O2 -o randomkey.exe
+g++ -std=c++17 RandomKey.cpp -O2 -o randomkey.exe -lbcrypt
 ```
 
 ## 用法

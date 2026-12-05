@@ -11,6 +11,13 @@ g++ -std=c++17 RandomKey.cpp -O2 -o randomkey
 g++ -std=c++17 Lock.cpp -O2 -o lock
 ```
 
+Windows / MinGW-w64:
+
+```powershell
+g++ -std=c++17 RandomKey.cpp -O2 -o randomkey.exe -lbcrypt
+g++ -std=c++17 Lock.cpp -O2 -o lock.exe
+```
+
 - 目的：
 	- `RandomKey`：生成指定大小的随机二进制数据文件。
 	- `Lock`：使用钥匙对任意文件按字节循环执行异或（XOR）操作以实现加密/解密。
