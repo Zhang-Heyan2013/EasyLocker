@@ -218,36 +218,36 @@ int main(int argc, char **argv) {
 		const size_t BUF_SIZE = 64u * 1024u; // 64 KiB buffer
 		std::vector<uint8_t> buf(BUF_SIZE);
 
-uint64_t remaining = size;
-int last_percent = -1;
-while (remaining > 0) {
-size_t to_write = static_cast<size_t>(std::min<uint64_t>(BUF_SIZE, remaining));
-fill_random_bytes(buf.data(), to_write);
+		uint64_t remaining = size;
+		int last_percent = -1;
+		while (remaining > 0) {
+		\tsize_t to_write = static_cast<size_t>(std::min<uint64_t>(BUF_SIZE, remaining));
+		\tfill_random_bytes(buf.data(), to_write);
 
-ofs.write(reinterpret_cast<const char *>(buf.data()), to_write);
-if (!ofs) {
-std::cerr << "Error: write failed\n";
-return 4;
-}
-remaining -= to_write;
-if (show_progress) {
-int percent = static_cast<int>((static_cast<double>(size - remaining) * 100.0) / size);
-if (percent != last_percent) {
-std::cout << "\rProgress: " << percent << "%" << std::flush;
-last_percent = percent;
-}
-}
-}
-ofs.close();
-if (!ofs) {
-std::cerr << "Error: failed to close output file\n";
-return 4;
-}
-if (show_progress) {
-std::cout << "\rProgress: 100%" << std::flush;
-}
-std::cout << "\n";
-std::cout << "Wrote " << size << " bytes to " << out_path << "\n";
+	\t\tofs.write(reinterpret_cast<const char *>(buf.data()), to_write);
+	\t\tif (!ofs) {
+	\t\t\tstd::cerr << "Error: write failed\n";
+	\t\t\treturn 4;
+	\t\t}
+	\t\tremaining -= to_write;
+	\t\tif (show_progress) {
+	\t\t\tint percent = static_cast<int>((static_cast<double>(size - remaining) * 100.0) / size);
+	\t\t\tif (percent != last_percent) {
+	\t\t\t\tstd::cout << "Progress: " << percent << "%" << std::flush;
+	\t\t\t\tlast_percent = percent;
+	\t\t\t}
+	\t\t}
+	\t}
+	\tofs.close();
+	\tif (!ofs) {
+	\t\tstd::cerr << "Error: failed to close output file\n";
+	\t\treturn 4;
+	\t}
+	\tif (show_progress) {
+	\t\tstd::cout << "Progress: 100%" << std::flush;
+	\t}
+	\tstd::cout << "\n";
+	\tstd::cout << "Wrote " << size << " bytes to " << out_path << "\n";
 	} catch (const std::exception &e) {
 		std::cerr << "Exception: " << e.what() << "\n";
 		return 5;
