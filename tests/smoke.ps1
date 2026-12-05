@@ -16,7 +16,7 @@ $script:LastToolExitCode = 0
 function Run-Tool($exe, $arguments) {
     $output = & $exe @arguments 2>&1 | Out-String
     $script:LastToolExitCode = $LASTEXITCODE
-    if ($output) { Write-Output $output }
+    if ($output) { Write-Information $output -InformationAction Continue }
     return $script:LastToolExitCode
 }
 
