@@ -192,6 +192,7 @@ int main(int argc, char **argv) {
             }
         }
 
+        if (inf.bad()) { std::cerr << "Error: failed while reading input file\n"; return 5; }
         inf.close();
         outf.close();
         if (!outf) { std::cerr << "Error: failed to close output file\n"; return 5; }
