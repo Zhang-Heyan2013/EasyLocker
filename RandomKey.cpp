@@ -236,6 +236,10 @@ int main(int argc, char **argv) {
 			}
 		}
 		ofs.close();
+if (!ofs) {
+std::cerr << "Error: failed to close output file\n";
+return 4;
+}
 		if (show_progress) {
 			std::cout << "\r";
 		}

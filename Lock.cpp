@@ -194,6 +194,7 @@ int main(int argc, char **argv) {
 
         inf.close();
         outf.close();
+        if (!outf) { std::cerr << "Error: failed to close output file\n"; return 5; }
         std::cout << "Processed " << in_path << " -> " << out_path << "\n";
     } catch (const std::exception &e) {
         std::cerr << "Exception: " << e.what() << "\n";
