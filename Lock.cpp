@@ -158,6 +158,13 @@ int main(int argc, char **argv) {
             }
         }
 
+        std::error_code ec;
+        if (!out_path.empty() && std::filesystem::exists(out_path, ec) &&
+            std::filesystem::equivalent(in_path, out_path, ec)) {
+            std::cerr << "Error: input and output file must be different\n";
+            return 2;
+        }
+
         std::ofstream outf(out_path, std::ios::binary | std::ios::trunc);
         if (!outf) { std::cerr << "Error: cannot open output file: " << out_path << "\n"; return 3; }
 
