@@ -11,10 +11,13 @@ function Assert($condition, $message) {
     if (-not $condition) { throw "Assertion failed: $message" }
 }
 
+$script:LastToolExitCode = 0
+
 function Run-Tool($exe, $arguments) {
     $output = & $exe @arguments 2>&1 | Out-String
+    $script:LastToolExitCode = $LASTEXITCODE
     if ($output) { Write-Output $output }
-    return $LASTEXITCODE
+    return $script:LastToolExitCode
 }
 
 try {
