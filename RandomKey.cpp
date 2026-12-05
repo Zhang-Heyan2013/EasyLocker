@@ -70,7 +70,7 @@ void print_usage(const char *prog) {
 
 #if defined(__linux__)
 static void fill_random_bytes(uint8_t *ptr, size_t len) {
-    std::ifstream urandom("/dev/urandom", std::ios::binary);
+    static std::ifstream urandom("/dev/urandom", std::ios::binary);
     if (!urandom) {
         throw std::runtime_error("cannot open /dev/urandom");
     }
@@ -80,6 +80,7 @@ static void fill_random_bytes(uint8_t *ptr, size_t len) {
         throw std::runtime_error("failed to read enough bytes from /dev/urandom");
     }
 }
+
 #elif defined(__FreeBSD__)
 static void fill_random_bytes(uint8_t *ptr, size_t len) {
     arc4random_buf(ptr, len);
