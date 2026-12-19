@@ -10,6 +10,7 @@
 #include <iomanip>
 
 static const char *VERSION = "1.0.1";
+static constexpr size_t MAX_BLOCK_KB = 64 * 1024;
 
 bool hex_to_bytes(const std::string &hex, std::vector<uint8_t> &out) {
     if ((hex.size() & 1) != 0) return false;
@@ -39,7 +40,7 @@ void print_usage(const char *prog) {
     std::cout << "  -o <path>     Output file path (default: same directory, prefix out_)\n";
     std::cout << "  -f            Force overwrite output file if it exists\n";
     std::cout << "  -p            Show progress while processing\n";
-    std::cout << "  -m <KB>       Block size in KB for processing (default 1024 KB)\n";
+    std::cout << "  -m <KB>       Block size in KB for processing (default 1024 KB, max 65536 KB)\n";
 }
 
 int main(int argc, char **argv) {
@@ -112,6 +113,10 @@ int main(int argc, char **argv) {
             }
             if (parsed > std::numeric_limits<size_t>::max() / 1024ull) {
                 std::cerr << "Error: -m value is too large\n";
+                return 2;
+            }
+            if (parsed > MAX_BLOCK_KB) {
+                std::cerr << "Error: -m value exceeds the maximum of " << MAX_BLOCK_KB << " KB\n";
                 return 2;
             }
             block_kb = static_cast<size_t>(parsed);
@@ -197,12 +202,11 @@ int main(int argc, char **argv) {
             return 2;
         }
 
+        const size_t BUF_SIZE = block_kb * 1024;
+        std::vector<uint8_t> buf(BUF_SIZE);
+
         std::ofstream outf(out_path, std::ios::binary | std::ios::trunc);
         if (!outf) { std::cerr << "Error: cannot open output file: " << out_path << "\n"; return 3; }
-
-        const size_t BUF_SIZE = block_kb * 1024;
-        std::vector<uint8_t> buf;
-        buf.resize(BUF_SIZE);
 
         size_t key_len = key.size();
         size_t key_pos = 0;

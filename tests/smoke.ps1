@@ -57,6 +57,7 @@ try {
 
     $badBlock = Join-Path $tmp 'bad-block.bin'
     Assert ((Run-Tool $lock @('-k', $key, '-i', $input, '-o', $badBlock, '-m', '0', '-f')) -ne 0) 'reject -m 0'
+    Assert ((Run-Tool $lock @('-k', $key, '-i', $input, '-o', $badBlock, '-m', '65537', '-f')) -ne 0) 'reject excessive -m'
 
     $sameFile = Join-Path $tmp 'same.bin'
     Copy-Item $input $sameFile
