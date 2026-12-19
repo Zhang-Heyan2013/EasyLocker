@@ -138,28 +138,81 @@ static void fill_random_bytes(uint8_t *ptr, size_t len) {
 int main(int argc, char **argv) {
 	std::string out_path = "random.bin";
 	uint64_t size = 0;
+	bool show_help = false;
 	bool show_version = false;
 	bool force_overwrite = false;
 	bool show_progress = false;
+	bool has_other_option = false;
 
 	for (int i = 1; i < argc; ++i) {
 		std::string a = argv[i];
 		if (a == "-v") {
+			if (show_help) {
+				std::cerr << "Error: -h and -v cannot be combined\n";
+				return 2;
+			}
+			if (has_other_option) {
+				std::cerr << "Error: -v cannot be combined with other options\n";
+				return 2;
+			}
 			show_version = true;
 		} else if (a == "-h") {
-			print_usage(argv[0]);
-			return 0;
+			if (show_version) {
+				std::cerr << "Error: -h and -v cannot be combined\n";
+				return 2;
+			}
+			if (has_other_option) {
+				std::cerr << "Error: -h cannot be combined with other options\n";
+				return 2;
+			}
+			show_help = true;
 		} else if (a == "-f") {
+			if (show_help) {
+				std::cerr << "Error: -h cannot be combined with other options\n";
+				return 2;
+			}
+			if (show_version) {
+				std::cerr << "Error: -v cannot be combined with other options\n";
+				return 2;
+			}
+			has_other_option = true;
 			force_overwrite = true;
 		} else if (a == "-p") {
+			if (show_help) {
+				std::cerr << "Error: -h cannot be combined with other options\n";
+				return 2;
+			}
+			if (show_version) {
+				std::cerr << "Error: -v cannot be combined with other options\n";
+				return 2;
+			}
+			has_other_option = true;
 			show_progress = true;
 		} else if (a == "-o") {
+			if (show_help) {
+				std::cerr << "Error: -h cannot be combined with other options\n";
+				return 2;
+			}
+			if (show_version) {
+				std::cerr << "Error: -v cannot be combined with other options\n";
+				return 2;
+			}
+			has_other_option = true;
 			if (i + 1 >= argc) {
 				std::cerr << "Error: -o requires a path\n";
 				return 2;
 			}
 			out_path = argv[++i];
 		} else if (a == "-s") {
+			if (show_help) {
+				std::cerr << "Error: -h cannot be combined with other options\n";
+				return 2;
+			}
+			if (show_version) {
+				std::cerr << "Error: -v cannot be combined with other options\n";
+				return 2;
+			}
+			has_other_option = true;
 			if (i + 1 >= argc) {
 				std::cerr << "Error: -s requires a size\n";
 				return 2;
@@ -175,6 +228,11 @@ int main(int argc, char **argv) {
 			print_usage(argv[0]);
 			return 2;
 		}
+	}
+
+	if (show_help) {
+		print_usage(argv[0]);
+		return 0;
 	}
 
 	if (show_version) {

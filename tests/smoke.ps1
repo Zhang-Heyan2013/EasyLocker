@@ -33,6 +33,10 @@ try {
     Assert ($LASTEXITCODE -eq 0) 'Lock build'
 
     Assert ((Run-Tool $randomKey @('-v')) -eq 0) 'randomkey -v'
+    Assert ((Run-Tool $randomKey @('-h')) -eq 0) 'randomkey -h'
+    Assert ((Run-Tool $randomKey @('-v', '-s', '16')) -ne 0) 'randomkey reject -v with options'
+    Assert ((Run-Tool $randomKey @('-h', '-f')) -ne 0) 'randomkey reject -h with options'
+    Assert ((Run-Tool $randomKey @('-v', '-h')) -ne 0) 'randomkey reject -v with -h'
     Assert ((Run-Tool $lock @('-v')) -eq 0) 'lock -v'
 
     $key = Join-Path $tmp 'key.bin'
