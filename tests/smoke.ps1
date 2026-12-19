@@ -26,7 +26,11 @@ try {
     $randomKey = Join-Path $tmp 'randomkey.exe'
     $lock = Join-Path $tmp 'lock.exe'
 
-    & $gxx -std=c++17 -Wall -Wextra -pedantic (Join-Path $root 'RandomKey.cpp') -O2 -o $randomKey -lbcrypt
+    $randomBuildArgs = @('-std=c++17', '-Wall', '-Wextra', '-pedantic', (Join-Path $root 'RandomKey.cpp'), '-O2', '-o', $randomKey)
+    if ($IsWindows -or $env:OS -eq 'Windows_NT') {
+        $randomBuildArgs += '-lbcrypt'
+    }
+    & $gxx @randomBuildArgs
     Assert ($LASTEXITCODE -eq 0) 'RandomKey build'
 
     & $gxx -std=c++17 -Wall -Wextra -pedantic (Join-Path $root 'Lock.cpp') -O2 -o $lock
