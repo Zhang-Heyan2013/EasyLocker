@@ -289,7 +289,11 @@ int main(int argc, char **argv) {
 			}
 			remaining -= to_write;
 			if (show_progress) {
-				int percent = static_cast<int>((static_cast<double>(size - remaining) * 100.0) / size);
+				const uint64_t written = size - remaining;
+				const long double percent_value =
+					static_cast<long double>(written) * 100.0L /
+					static_cast<long double>(size);
+				int percent = static_cast<int>(percent_value);
 				if (percent != last_percent) {
 					std::cout << "\rProgress: " << percent << "%" << std::flush;
 					last_percent = percent;
