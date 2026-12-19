@@ -26,13 +26,21 @@ try {
     $randomKey = Join-Path $tmp 'randomkey.exe'
     $lock = Join-Path $tmp 'lock.exe'
 
-    & $gxx -std=c++17 -Wall -Wextra -pedantic (Join-Path $root 'RandomKey.cpp') -O2 -o $randomKey -lbcrypt
+    $randomBuildArgs = @('-std=c++17', '-Wall', '-Wextra', '-pedantic', (Join-Path $root 'RandomKey.cpp'), '-O2', '-o', $randomKey)
+    if ($IsWindows -or $env:OS -eq 'Windows_NT') {
+        $randomBuildArgs += '-lbcrypt'
+    }
+    & $gxx @randomBuildArgs
     Assert ($LASTEXITCODE -eq 0) 'RandomKey build'
 
     & $gxx -std=c++17 -Wall -Wextra -pedantic (Join-Path $root 'Lock.cpp') -O2 -o $lock
     Assert ($LASTEXITCODE -eq 0) 'Lock build'
 
     Assert ((Run-Tool $randomKey @('-v')) -eq 0) 'randomkey -v'
+    Assert ((Run-Tool $randomKey @('-h')) -eq 0) 'randomkey -h'
+    Assert ((Run-Tool $randomKey @('-v', '-s', '16')) -ne 0) 'randomkey reject -v with options'
+    Assert ((Run-Tool $randomKey @('-h', '-f')) -ne 0) 'randomkey reject -h with options'
+    Assert ((Run-Tool $randomKey @('-v', '-h')) -ne 0) 'randomkey reject -v with -h'
     Assert ((Run-Tool $lock @('-v')) -eq 0) 'lock -v'
 
     $key = Join-Path $tmp 'key.bin'
@@ -53,6 +61,7 @@ try {
 
     $badBlock = Join-Path $tmp 'bad-block.bin'
     Assert ((Run-Tool $lock @('-k', $key, '-i', $input, '-o', $badBlock, '-m', '0', '-f')) -ne 0) 'reject -m 0'
+    Assert ((Run-Tool $lock @('-k', $key, '-i', $input, '-o', $badBlock, '-m', '65537', '-f')) -ne 0) 'reject excessive -m'
 
     $sameFile = Join-Path $tmp 'same.bin'
     Copy-Item $input $sameFile
